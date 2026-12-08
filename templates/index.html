@@ -1,0 +1,416 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1F44" />
+  <title>YoshID — Yoshlar raqamli pasporti</title>
+  <style>
+    :root {
+      --navy-950: #06142E; --navy-900: #0A1F44; --navy-800: #0F2D5E; --navy-700: #16407F;
+      --ink: #0B1D3F; --text: #3E5274; --muted: #7084A3; --line: #E3EAF4;
+      --bg: #F4F8FD; --card: #FFFFFF; --teal: #0FB5A0; --teal-600: #0C9A88; --teal-50: #E3F9F5;
+      --sky: #1AA3E8; --sky-50: #E5F4FD; --amber: #F59E0B; --amber-700: #B76E00; --amber-50: #FFF5E1;
+      --coral-50: #FDECE9;
+      --grad: linear-gradient(125deg, #0FB5A0 0%, #1AA3E8 100%);
+      --grad-navy: linear-gradient(155deg, #16407F 0%, #0F2D5E 50%, #0A1F44 100%);
+      --shadow: 0 6px 20px rgba(10, 31, 68, 0.06);
+      --shadow-lg: 0 14px 32px rgba(10, 31, 68, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #06142E; color: var(--ink); overflow: hidden; }
+    .phone-wrapper { height: 100%; display: flex; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(900px 600px at 80% 10%, #16407F 0%, transparent 60%), radial-gradient(700px 500px at 10% 90%, #0D5C6E 0%, transparent 60%), #051026; }
+    .iphone-frame { position: relative; width: 402px; height: min(868px, 95vh); background: #141619; border-radius: 56px; padding: 13px; box-shadow: 0 0 0 2px #3A3F47, 0 0 0 5px #0B0D10, 0 35px 90px rgba(0, 0, 0, 0.75); display: flex; flex-direction: column; flex-shrink: 0; }
+    .app-shell { width: 100%; height: 100%; background: var(--bg); border-radius: 44px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    @media (max-width: 460px) { .phone-wrapper { padding: 0; } .iphone-frame { width: 100%; height: 100%; border-radius: 0; padding: 0; box-shadow: none; } .ios-statusbar, .home-indicator { display: none !important; } .app-shell { border-radius: 0; } }
+
+    .ios-statusbar { background: #16407F; color: #fff; height: 46px; padding: 12px 24px 0; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; position: relative; flex-shrink: 0; z-index: 45; }
+    .dynamic-island { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: 118px; height: 32px; background: #000; border-radius: 99px; }
+
+    .sync-overlay { position: absolute; inset: 0; background: rgba(10, 31, 68, 0.92); backdrop-filter: blur(8px); z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 24px; }
+    .sync-overlay.show { display: flex; }
+    .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.18); border-top-color: #0FB5A0; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auth-screen { position: absolute; inset: 0; top: 46px; background: #131922; color: #E2E8F0; z-index: 40; display: none; flex-direction: column; overflow-y: auto; padding: 14px 20px 30px; }
+    @media (max-width: 460px) { .auth-screen { top: 0; } }
+    .auth-screen.open { display: flex; }
+    .auth-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .auth-brand-pill { display: inline-flex; align-items: center; gap: 8px; background: #0F2342; border: 1px solid rgba(59,130,246,0.25); padding: 6px 13px; border-radius: 99px; font-size: 13px; font-weight: 800; color: #38BDF8; }
+    .auth-close-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #2A3444; background: #1B2330; color: #94A3B8; display: grid; place-items: center; cursor: pointer; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #0F203A; padding: 4px; border-radius: 13px; margin-bottom: 18px; }
+    .auth-tab-btn { border: none; background: transparent; color: #94A3B8; font-family: inherit; font-size: 13px; font-weight: 700; padding: 10px 8px; border-radius: 10px; cursor: pointer; }
+    .auth-tab-btn.active { background: #3B82F6; color: #fff; font-weight: 800; }
+    .dark-group { margin-bottom: 13px; }
+    .dark-group label { display: block; font-size: 12px; font-weight: 600; color: #CBD5E1; margin-bottom: 6px; }
+    .dark-input-box input { width: 100%; padding: 12px 13px; border-radius: 12px; border: 1.5px solid #2A3444; background: #171E29; color: #F8FAFC; font-family: inherit; font-size: 13.5px; font-weight: 600; outline: none; }
+    .btn-blue-main { width: 100%; padding: 13.5px; border: none; border-radius: 13px; background: #3B82F6; color: #fff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #64748B; font-size: 11.5px; font-weight: 700; }
+    .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #263040; }
+    .btn-oneid-dark { width: 100%; padding: 13px; border-radius: 13px; border: 1.5px solid #6366F1; background: rgba(79,70,229,0.25); color: #C7D2FE; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+    .app-header { background: linear-gradient(180deg, #16407F 0%, #0A1F44 100%); color: #fff; padding: 10px 16px 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 12px; background: var(--grad); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(15,181,160,0.35); }
+    .brand-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 11px; color: #8FE8DA; font-weight: 600; }
+    .cabinet-btn { background: var(--grad); border: none; color: #fff; font-size: 12px; font-weight: 800; padding: 8px 14px; border-radius: 99px; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(15,181,160,0.35); }
+    .cabinet-btn.logged-in { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); box-shadow: none; }
+
+    .screen-area { flex: 1; overflow-y: auto; padding: 14px 16px 96px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .search-box { position: relative; margin-bottom: 10px; }
+    .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search-box input { width: 100%; padding: 11px 14px 11px 38px; border-radius: 14px; border: 1px solid var(--line); background: #fff; font-family: inherit; font-size: 13px; font-weight: 600; outline: none; }
+    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: #fff; font-size: 11.5px; font-weight: 700; color: var(--text); cursor: pointer; }
+    .chip.active { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 9px; }
+    .sec-head h2 { font-size: 14.5px; font-weight: 800; color: var(--navy-900); }
+    .sec-head small { font-size: 11px; font-weight: 700; color: var(--teal-600); background: var(--teal-50); padding: 3px 9px; border-radius: 99px; }
+
+    .youth-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 11px; margin-bottom: 10px; box-shadow: var(--shadow); cursor: pointer; }
+    .avatar { width: 46px; height: 46px; border-radius: 14px; background: var(--grad); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; flex-shrink: 0; position: relative; }
+    .avatar img, .p-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    .rank-badge { position: absolute; top: -5px; left: -5px; width: 19px; height: 19px; border-radius: 50%; background: var(--amber); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff; }
+    .y-name { font-size: 14px; font-weight: 800; color: var(--navy-900); }
+    .y-meta { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .y-win { font-size: 11.5px; color: var(--teal-600); font-weight: 700; margin-top: 3px; }
+
+    .passport-card { background: var(--grad-navy); color: #fff; border-radius: 22px; padding: 16px; box-shadow: var(--shadow-lg); margin-bottom: 12px; position: relative; overflow: hidden; }
+    .p-top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; letter-spacing: 0.7px; color: #7DE8D7; margin-bottom: 12px; }
+    .p-actions-mini { display: flex; gap: 6px; }
+    .qr-mini-btn { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 4px 9px; border-radius: 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+    .p-main { display: flex; align-items: center; gap: 13px; }
+    .p-photo { width: 62px; height: 62px; border-radius: 17px; background: var(--grad); display: grid; place-items: center; font-size: 19px; font-weight: 800; border: 2px solid rgba(255,255,255,0.35); flex-shrink: 0; overflow: hidden; }
+    .p-details h3 { font-size: 16px; font-weight: 800; }
+    .p-details p { font-size: 11.5px; color: #BFD3EE; margin-top: 2px; }
+    .p-id-num { display: inline-block; margin-top: 5px; font-size: 10.5px; font-weight: 800; background: rgba(255,255,255,0.12); padding: 3px 8px; border-radius: 6px; }
+    .p-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .p-tag { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(15,181,160,0.2); color: #8FE8DA; }
+
+    .ach-card, .grant-card { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 12px; margin-bottom: 9px; box-shadow: var(--shadow); }
+    .ach-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ach-title { font-size: 13.5px; font-weight: 800; color: var(--navy-900); }
+    .ach-org { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .doc-chip { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 7px; background: var(--sky-50); color: #0B83C2; font-size: 10.5px; font-weight: 700; text-decoration: none; }
+    .badge-status { font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 99px; white-space: nowrap; }
+    .st-verified { background: var(--teal-50); color: var(--teal-600); }
+    .st-pending { background: var(--amber-50); color: var(--amber-700); }
+
+    .btn-primary { width: 100%; padding: 13px 16px; border: none; border-radius: 14px; background: var(--grad); color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 18px rgba(15, 181, 160, 0.25); }
+    .btn-outline { width: 100%; padding: 10px 14px; border: 1.5px solid var(--navy-900); border-radius: 12px; background: transparent; color: var(--navy-900); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .grant-badge { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 8px; background: var(--sky-50); color: #0B83C2; margin-bottom: 7px; }
+    .grant-applied { background: var(--teal-50); color: var(--teal-600); padding: 9px; border-radius: 12px; text-align: center; font-size: 12.5px; font-weight: 800; margin-top: 8px; }
+
+    .verify-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn-approve { padding: 9px; border: none; border-radius: 10px; background: var(--teal); color: #fff; font-weight: 800; cursor: pointer; }
+    .btn-reject { padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--coral-50); color: #D9493A; font-weight: 800; cursor: pointer; }
+
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.97); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: flex; justify-content: space-around; align-items: center; padding: 8px 8px 22px; z-index: 20; }
+    .nav-item { flex: 1; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .nav-item svg { width: 22px; height: 22px; }
+    .nav-item.active { color: var(--teal-600); font-weight: 800; }
+    .nav-item.active svg { stroke: var(--teal-600); }
+    .home-indicator { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #0B1D3F; opacity: 0.25; border-radius: 99px; z-index: 25; pointer-events: none; }
+
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(6,20,46,0.65); z-index: 50; display: none; align-items: flex-end; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { width: 100%; max-height: 88%; overflow-y: auto; background: #fff; border-radius: 26px 26px 0 0; padding: 18px 18px 28px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 800; color: var(--navy-900); margin-bottom: 5px; }
+    .form-group input[type="text"], .form-group input[type="file"] { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); font-family: inherit; font-size: 13px; }
+    .toast { position: absolute; top: 56px; left: 16px; right: 16px; background: #1E293B; color: #fff; padding: 11px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 700; z-index: 100; opacity: 0; pointer-events: none; transition: all 0.3s; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="phone-wrapper"><div class="iphone-frame"><div class="app-shell">
+  <div class="ios-statusbar"><span>09:41</span><div class="dynamic-island"></div><span>5G • 100%</span></div>
+  <div id="syncOverlay" class="sync-overlay"><div class="spinner"></div><h3>OneID va HEMIS bazasidan yuklanmoqda...</h3></div>
+  <div id="toast" class="toast"><span id="toastText">Amal bajarildi</span></div>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-top-row"><div class="auth-brand-pill">YoshID.uz • O‘zbekiston</div><button type="button" class="auth-close-btn" onclick="closeAuthModal()">✕</button></div>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthMode('login')">Tizimga kirish</button>
+      <button type="button" class="auth-tab-btn" id="tabRegBtn" onclick="switchAuthMode('register')">Ro'yxatdan o'tish</button>
+    </div>
+    <div id="loginFormPane">
+      <div class="dark-group"><label>Login yoki JSHSHIR (Admin yoki komissiya)</label><div class="dark-input-box"><input type="text" id="loginUserInput" placeholder="Admin yoki komissiya" /></div></div>
+      <div class="dark-group"><label>Parol</label><div class="dark-input-box"><input type="password" id="loginPassInput" placeholder="Parol kiriting" /></div></div>
+      <button type="button" class="btn-blue-main" onclick="submitLogin()">Tizimga kirish</button>
+      <div class="auth-divider">yoki davlat identifikatsiyasi</div>
+      <button type="button" class="btn-oneid-dark" onclick="submitOneID()">OneID orqali kirish (Avto-ma’lumotlar)</button>
+    </div>
+    <div id="registerFormPane" style="display: none;">
+      <div class="dark-group"><label>JSHSHIR raqami (14 xonali)</label><div class="dark-input-box"><input type="text" id="regPinfl" maxlength="14" placeholder="12345678901234" /></div></div>
+      <div class="dark-group"><label>Telefon raqami</label><div class="dark-input-box"><input type="text" id="regPhone" value="+998 " /></div></div>
+      <div class="dark-group"><label>Parol</label><div class="dark-input-box"><input type="password" id="regPass" placeholder="Parol yarating" /></div></div>
+      <button type="button" class="btn-blue-main" onclick="submitRegister()">Ro‘yxatdan o‘tish</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M12 2L4 5.5v6.2c0 5.3 3.4 10.2 8 11.8 4.6-1.6 8-6.5 8-11.8V5.5L12 2z"/><path d="M9 12.2l2 2 4.2-4.2" stroke-linecap="round"/></svg>
+      </div>
+      <div><div class="brand-title">YoshID</div><div class="brand-sub" id="headerSubText">Yoshlar raqamli pasporti</div></div>
+    </div>
+    <button class="cabinet-btn" id="cabinetActionBtn" onclick="handleCabinetBtnClick()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="cabinetBtnLabel">Kirish</span>
+    </button>
+  </header>
+
+  <main class="screen-area">
+    <!-- 1. REYTING -->
+    <section id="tab-home" class="tab-view active">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Ism, soha, OTM yoki hudud bo‘yicha qidirish..." oninput="renderYouthList()" />
+      </div>
+      <div class="chips-row" id="categoryChips">
+        <button class="chip active" onclick="setCategory('all', this)">Barchasi</button>
+        <button class="chip" onclick="setCategory('mutaxassis', this)">TOP mutaxassislar</button>
+        <button class="chip" onclick="setCategory('talaba', this)">TOP talabalar</button>
+        <button class="chip" onclick="setCategory('magistr', this)">TOP magistrantlar</button>
+      </div>
+      <div class="sec-head"><h2>Tasdiqlangan yutuqlar reytingi</h2><small id="totalRatingCount">0 nafar</small></div>
+      <div id="youthList"></div>
+    </section>
+
+    <!-- 2. GRANTLAR -->
+    <section id="tab-grants" class="tab-view">
+      <div class="sec-head" style="margin-top:0;"><h2>Ochiq grant va tanlovlar</h2><small>1 klikda ariza</small></div>
+      <div id="grantsList"></div>
+    </section>
+
+    <!-- 3. PASPORTIM -->
+    <section id="tab-passport" class="tab-view">
+      <div class="passport-card">
+        <div class="p-top-bar">
+          <span>YOSHID • RAQAMLI PASPORT</span>
+          <div class="p-actions-mini">
+            <button class="qr-mini-btn" onclick="openEditProfileModal()">Tahrirlash</button>
+            <button class="qr-mini-btn" onclick="openQRModal()">QR-kod</button>
+          </div>
+        </div>
+        <div class="p-main">
+          <div class="p-photo" id="passportAvatarBox">ID</div>
+          <div class="p-details">
+            <h3 id="passportFullName">Foydalanuvchi</h3>
+            <p id="passportStudyInfo">OTM ma’lumoti</p>
+            <span class="p-id-num" id="passportIdNum">ID: YRP-2026</span>
+          </div>
+        </div>
+        <div class="p-tags">
+          <span class="p-tag" id="tagRegion">Toshkent sh.</span>
+          <span class="p-tag" id="tagPinfl">JSHSHIR: ---</span>
+          <span class="p-tag" id="tagPoints">0 ball</span>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openAddModal()" style="margin-bottom:14px;">+ Yangi yutuq va hujjat yuklash</button>
+      <div class="sec-head"><h2>Mening yutuqlarim</h2><small id="myAchCount">0 ta</small></div>
+      <div id="myAchievementsList"></div>
+    </section>
+
+    <!-- 4. KOMISSIYA PANELI -->
+    <section id="tab-verify" class="tab-view">
+      <div class="sec-head" style="margin-top:0;"><h2>Komissiya tekshiruvi</h2><small id="pendingCount">0 ta</small></div>
+      <div id="verifyQueueList"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span>Reyting</span>
+    </button>
+    <button class="nav-item" id="nav-grants" onclick="switchTab('grants', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      <span>Grantlar</span>
+    </button>
+    <button class="nav-item" id="nav-passport" onclick="switchTab('passport', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 10h3"/><path d="M15 14h3"/></svg>
+      <span>Pasportim</span>
+    </button>
+    <button class="nav-item" id="nav-verify" style="display:none;" onclick="switchTab('verify', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Komissiya</span>
+    </button>
+  </nav>
+  <div class="home-indicator"></div>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target.id==='modalBackdrop') closeModal()"><div class="modal-sheet" id="modalContent"></div></div>
+</div></div></div>
+
+<script>
+  let appState = { rating: [], grants: [], user: null, my_achievements: [], pending_queue: [] };
+  let currentCategory = 'all';
+  function getCookie(name) { let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)'); return v ? v[2] : null; }
+  function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toastText').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+  async function loadAppState() { const res = await fetch('/api/state/'); appState = await res.json(); updateUI(); }
+  function updateUI() {
+    const btn = document.getElementById('cabinetActionBtn'), lbl = document.getElementById('cabinetBtnLabel'), sub = document.getElementById('headerSubText');
+    const navVerify = document.getElementById('nav-verify');
+    if (appState.user) {
+      btn.classList.add('logged-in'); lbl.textContent = 'Chiqish'; sub.textContent = `${appState.user.name} (${appState.user.passport_id})`;
+      const avBox = document.getElementById('passportAvatarBox');
+      avBox.innerHTML = appState.user.avatar_url ? `<img src="${appState.user.avatar_url}" />` : appState.user.initials;
+      document.getElementById('passportFullName').textContent = appState.user.name;
+      document.getElementById('passportStudyInfo').textContent = `${appState.user.field_of_study} • ${appState.user.university}`;
+      document.getElementById('passportIdNum').textContent = `ID: ${appState.user.passport_id}`;
+      document.getElementById('tagRegion').textContent = appState.user.region;
+      document.getElementById('tagPinfl').textContent = `JSHSHIR: ${appState.user.pinfl}`;
+      document.getElementById('tagPoints').textContent = `${appState.user.points} ball`;
+      navVerify.style.display = (appState.user.role === 'commission' || appState.user.role === 'admin') ? 'flex' : 'none';
+    } else {
+      btn.classList.remove('logged-in'); lbl.textContent = 'Kirish'; sub.textContent = 'Yoshlar raqamli pasporti';
+      navVerify.style.display = 'none';
+    }
+    renderYouthList(); renderGrants(); renderMyAchievements(); renderVerifyQueue();
+  }
+  function openAuthModal(mode = 'login') { document.getElementById('authScreen').classList.add('open'); switchAuthMode(mode); }
+  function closeAuthModal() { document.getElementById('authScreen').classList.remove('open'); }
+  function switchAuthMode(mode) {
+    document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
+    document.getElementById('tabRegBtn').classList.toggle('active', mode !== 'login');
+    document.getElementById('loginFormPane').style.display = mode === 'login' ? 'block' : 'none';
+    document.getElementById('registerFormPane').style.display = mode !== 'login' ? 'block' : 'none';
+  }
+  async function handleCabinetBtnClick() {
+    if (!appState.user) openAuthModal('login');
+    else { await fetch('/api/logout/'); await loadAppState(); switchTab('home', document.getElementById('nav-home')); showToast('Kabinetdan chiqildi'); }
+  }
+  async function submitLogin() {
+    const res = await fetch('/api/login/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ username: document.getElementById('loginUserInput').value, password: document.getElementById('loginPassInput').value }) });
+    const data = await res.json();
+    if (data.ok) {
+      closeAuthModal(); await loadAppState();
+      if (data.role === 'commission' || data.role === 'admin') switchTab('verify', document.getElementById('nav-verify'));
+      else switchTab('passport', document.getElementById('nav-passport'));
+      showToast('Tizimga kirdingiz!');
+    } else showToast(data.error || 'Xatolik');
+  }
+  async function submitRegister() {
+    const res = await fetch('/api/register/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ pinfl: document.getElementById('regPinfl').value, phone: document.getElementById('regPhone').value, password: document.getElementById('regPass').value }) });
+    const data = await res.json();
+    if (data.ok) { closeAuthModal(); await loadAppState(); switchTab('passport', document.getElementById('nav-passport')); showToast('Ro‘yxatdan o‘tdingiz!'); }
+    else showToast(data.error);
+  }
+  async function submitOneID() {
+    closeAuthModal(); document.getElementById('syncOverlay').classList.add('show');
+    await fetch('/api/oneid/');
+    setTimeout(async () => { document.getElementById('syncOverlay').classList.remove('show'); await loadAppState(); switchTab('passport', document.getElementById('nav-passport')); showToast('OneID ma’lumotlari yuklandi!'); }, 800);
+  }
+  function switchTab(tabName, btn) {
+    if (!appState.user && tabName === 'passport') { showToast('Shaxsiy pasportni ko‘rish uchun kiring'); openAuthModal('login'); return; }
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+  function setCategory(cat, btn) { currentCategory = cat; document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); renderYouthList(); }
+  function renderYouthList() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const filtered = appState.rating.filter(y => (currentCategory === 'all' || y.category === currentCategory) && (y.name.toLowerCase().includes(q) || y.role.toLowerCase().includes(q) || y.region.toLowerCase().includes(q)));
+    document.getElementById('totalRatingCount').textContent = filtered.length + ' nafar';
+    document.getElementById('youthList').innerHTML = filtered.map(y => `
+      <div class="youth-card" onclick="window.open('/verify/${y.passport_id}/', '_blank')">
+        <div class="avatar"><span class="rank-badge">${y.rank}</span>${y.avatar_url ? `<img src="${y.avatar_url}" />` : y.initials}</div>
+        <div>
+          <div class="y-name">${y.name} • ${y.points} ball</div>
+          <div class="y-meta">${y.role} • ${y.region}</div>
+          <div class="y-win">★ ${y.highlight}</div>
+        </div>
+      </div>`).join('') || '<p style="text-align:center;color:var(--muted);padding:20px;">Ma’lumot topilmadi</p>';
+  }
+  function renderGrants() {
+    document.getElementById('grantsList').innerHTML = appState.grants.map(g => `<div class="grant-card"><span class="grant-badge">${g.tag}</span><h3>${g.title}</h3><div style="font-size:11.5px;color:var(--muted);margin:6px 0 10px;">${g.organization || ''} • Muddat: ${g.deadline}</div>${g.applied ? `<div class="grant-applied">✓ Ariza YoshID pasporti asosida yuborilgan</div>` : `<button class="btn-outline" onclick="applyGrant(${g.id})">Pasport asosida ariza topshirish</button>`}</div>`).join('');
+  }
+  async function applyGrant(grant_id) {
+    if (!appState.user) { openAuthModal('login'); return; }
+    const res = await fetch('/api/grant/apply/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ grant_id }) });
+    if ((await res.json()).ok) { await loadAppState(); showToast('Ariza yuborildi!'); }
+  }
+  function renderMyAchievements() {
+    document.getElementById('myAchCount').textContent = appState.my_achievements.length + ' ta';
+    document.getElementById('myAchievementsList').innerHTML = appState.my_achievements.map(a => `<div class="ach-card"><div class="ach-top"><div><div class="ach-title">${a.title}</div><div class="ach-org">${a.org}</div>${a.docUrl ? `<a href="${a.docUrl}" target="_blank" class="doc-chip">📎 ${a.docName}</a>` : ''}</div><span class="badge-status ${a.status === 'verified' ? 'st-verified' : 'st-pending'}">${a.status === 'verified' ? '✓ Tasdiqlangan' : '⏳ Tekshiruvda'}</span></div></div>`).join('') || '<p style="text-align:center;color:var(--muted);padding:20px;">Hozircha yutuqlar qo‘shilmagan. Yuqoridagi tugma orqali yuklang.</p>';
+  }
+  function openEditProfileModal() {
+    if (!appState.user) return;
+    document.getElementById('modalContent').innerHTML = `
+      <h3 style="margin-bottom:12px;">Pasport ma’lumotlarini tahrirlash</h3>
+      <div class="form-group"><label>Ism</label><input type="text" id="editFirst" value="${appState.user.first_name}" /></div>
+      <div class="form-group"><label>Familiya</label><input type="text" id="editLast" value="${appState.user.last_name}" /></div>
+      <div class="form-group"><label>OTM / Tashkilot</label><input type="text" id="editUni" value="${appState.user.university}" /></div>
+      <div class="form-group"><label>Yo‘nalish / Soha</label><input type="text" id="editField" value="${appState.user.field_of_study}" /></div>
+      <div class="form-group"><label>Hudud</label><input type="text" id="editRegion" value="${appState.user.region}" /></div>
+      <div class="form-group"><label>Profil rasmi (Avatar)</label><input type="file" id="editAvatar" accept="image/*" /></div>
+      <button class="btn-primary" onclick="saveProfileEdit()">Saqlash</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+  async function saveProfileEdit() {
+    const fd = new FormData();
+    fd.append('first_name', document.getElementById('editFirst').value);
+    fd.append('last_name', document.getElementById('editLast').value);
+    fd.append('university', document.getElementById('editUni').value);
+    fd.append('field_of_study', document.getElementById('editField').value);
+    fd.append('region', document.getElementById('editRegion').value);
+    const av = document.getElementById('editAvatar');
+    if (av.files[0]) fd.append('avatar', av.files[0]);
+    const res = await fetch('/api/profile/update/', { method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken') }, body: fd });
+    if ((await res.json()).ok) { closeModal(); await loadAppState(); showToast('Profil yangilandi!'); }
+  }
+  function openAddModal() {
+    document.getElementById('modalContent').innerHTML = `<h3 style="margin-bottom:12px;">Yangi yutuq va hujjat yuklash</h3><div class="form-group"><label>Yutuq nomi</label><input type="text" id="newAchTitle" placeholder="Masalan: IELTS 7.5 yoki Startap loyiha" /></div><div class="form-group"><label>Tasdiqlovchi tashkilot</label><input type="text" id="newAchOrg" placeholder="Masalan: TDIU yoki IT Park" /></div><div class="form-group"><label>Hujjat yoki rasm (PDF, JPG, PNG)</label><input type="file" id="newAchFile" accept="image/*,.pdf" /></div><button class="btn-primary" onclick="saveNewAchievement()">Saqlash va yuborish</button>`;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+  async function saveNewAchievement() {
+    const fd = new FormData();
+    fd.append('title', document.getElementById('newAchTitle').value);
+    fd.append('issuer', document.getElementById('newAchOrg').value);
+    const fi = document.getElementById('newAchFile');
+    if (fi.files[0]) fd.append('document', fi.files[0]);
+    const res = await fetch('/api/achievement/add/', { method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken') }, body: fd });
+    const data = await res.json();
+    if (data.ok) { closeModal(); await loadAppState(); showToast('Yutuq va fayl serverga saqlandi!'); } else showToast(data.error);
+  }
+  function renderVerifyQueue() {
+    document.getElementById('pendingCount').textContent = appState.pending_queue.length + ' ta';
+    document.getElementById('verifyQueueList').innerHTML = appState.pending_queue.map(item => `<div class="ach-card"><div style="font-size:11px;font-weight:800;color:var(--teal-600);">${item.student}</div><div class="ach-title">${item.title}</div><div class="ach-org">${item.org}</div>${item.docUrl ? `<a href="${item.docUrl}" target="_blank" class="doc-chip">📎 Hujjatni ochish (${item.docName})</a>` : ''}<div class="verify-actions"><button class="btn-approve" onclick="verifyItem(${item.id}, true)">✓ Tasdiqlash</button><button class="btn-reject" onclick="verifyItem(${item.id}, false)">✕ Rad etish</button></div></div>`).join('') || '<p style="text-align:center;color:var(--muted);padding:20px;">Tekshiruvda arizalar yo‘q</p>';
+  }
+  async function verifyItem(id, approve) {
+    await fetch('/api/achievement/verify/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ id, approve }) });
+    await loadAppState(); showToast(approve ? 'Tasdiqlandi!' : 'Rad etildi');
+  }
+  function openQRModal() {
+    if (!appState.user) return;
+    const verifyUrl = `${window.location.origin}/verify/${appState.user.passport_id}/`;
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(verifyUrl)}`;
+    document.getElementById('modalContent').innerHTML = `
+      <div style="text-align:center;">
+        <h3 style="margin-bottom:4px;">${appState.user.name}</h3>
+        <p style="color:var(--muted);font-size:12px;margin-bottom:14px;">Pasport ID: <b>${appState.user.passport_id}</b></p>
+        <img src="${qrImgUrl}" alt="QR Code" style="width:180px;height:180px;border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:12px;" />
+        <p style="font-size:11.5px;color:var(--text);margin-bottom:12px;">Komissiya yoki ish beruvchi ushbu QR-kodni skanerlab barcha yutuqlaringizni rasman tekshirishi mumkin.</p>
+        <a href="${verifyUrl}" target="_blank" class="btn-primary" style="text-decoration:none;">Rasmiy tekshiruv sahifasini ochish</a>
+      </div>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+  loadAppState();
+</script>
+</body>
+</html>

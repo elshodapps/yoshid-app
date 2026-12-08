@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YoshID — Rasmiy Tekshiruv ({{ person.passport_id }})</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0A1F44; color: #0B1D3F; margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .card { max-width: 440px; width: 100%; background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    .badge { display: inline-block; background: #E3F9F5; color: #0C9A88; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 99px; margin-bottom: 14px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: #7084A3; font-size: 13px; margin-bottom: 16px; }
+    .info { background: #F4F8FD; padding: 12px; border-radius: 14px; font-size: 13px; margin-bottom: 16px; line-height: 1.6; }
+    .ach { border: 1px solid #E3EAF4; padding: 12px; border-radius: 14px; margin-bottom: 10px; }
+    .ach b { display: block; font-size: 14px; }
+    .ach small { color: #7084A3; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">✓ YOSHID.UZ — RASMIY TASDIQLANGAN PASPORT</div>
+    <h1>{{ person.get_full_name|default:person.username }}</h1>
+    <div class="sub">Pasport ID: <b>{{ person.passport_id }}</b> • Umumiy ball: <b>{{ total_points }}</b></div>
+    <div class="info">
+      <b>OTM / Tashkilot:</b> {{ person.university|default:"O‘zbekiston" }}<br>
+      <b>Yo‘nalish:</b> {{ person.field_of_study|default:"Mutaxassis" }}<br>
+      <b>Hudud:</b> {{ person.region }}<br>
+      <b>OneID holati:</b> {% if person.is_oneid_verified %}Tasdiqlangan ✓{% else %}Faol{% endif %}
+    </div>
+    <h3 style="font-size:15px;margin-bottom:10px;">Tasdiqlangan yutuqlar ({{ achievements.count }} ta):</h3>
+    {% for a in achievements %}
+      <div class="ach"><b>✓ {{ a.title }}</b><small>{{ a.issuer }}</small></div>
+    {% empty %}
+      <p style="color:#7084A3;font-size:13px;">Tasdiqlangan yutuqlar kutilmoqda.</p>
+    {% endfor %}
+  </div>
+</body>
+</html>
